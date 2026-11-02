@@ -6,7 +6,7 @@ tmp_dir = "tmp"
 
 [build]
   # 监听这些扩展名的文件变化
-  include_ext = ["go", "yaml", "yml", "env"]
+  include_ext = ["go", "yaml", "yml", "env", "sql"]
 
   # 监听这些目录
   include_dir = ["cmd", "internal", "config"]
