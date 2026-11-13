@@ -26,3 +26,8 @@ dist/
 # Build output
 /tmp/
 /log/
+
+# Other
+/docs/
+memory/
+*.log
