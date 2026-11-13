@@ -76,7 +76,7 @@ INSERT INTO "__PREFIX__admin_group_access" ("uid", "group_id") VALUES
 ON CONFLICT DO NOTHING;
 
 -- setval
-SELECT setval('__PREFIX__admins_id_seq', (SELECT COALESCE(MAX("id"), 1) FROM "__PREFIX__admins"));
-SELECT setval('__PREFIX__configs_id_seq', (SELECT COALESCE(MAX("id"), 1) FROM "__PREFIX__configs"));
-SELECT setval('__PREFIX__admin_rules_id_seq', (SELECT COALESCE(MAX("id"), 1) FROM "__PREFIX__admin_rules"));
-SELECT setval('__PREFIX__admin_groups_id_seq', (SELECT COALESCE(MAX("id"), 1) FROM "__PREFIX__admin_groups"));
+SELECT setval(pg_get_serial_sequence('"__PREFIX__admins"', 'id'), (SELECT COALESCE(MAX("id"), 1) FROM "__PREFIX__admins"));
+SELECT setval(pg_get_serial_sequence('"__PREFIX__configs"', 'id'), (SELECT COALESCE(MAX("id"), 1) FROM "__PREFIX__configs"));
+SELECT setval(pg_get_serial_sequence('"__PREFIX__admin_rules"', 'id'), (SELECT COALESCE(MAX("id"), 1) FROM "__PREFIX__admin_rules"));
+SELECT setval(pg_get_serial_sequence('"__PREFIX__admin_groups"', 'id'), (SELECT COALESCE(MAX("id"), 1) FROM "__PREFIX__admin_groups"));

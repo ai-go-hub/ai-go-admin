@@ -43,13 +43,17 @@
 
 ### 数据库迁移
 
-迁移文件位于 `cmd/migrate/migrations/`，遵循 golang-migrate 命名规范 `{版本号}_{名称}.up.sql` / `{版本号}_{名称}.down.sql`，经 `go:embed` 内嵌进二进制。
+迁移文件全部位于 `cmd/migrate/migration/`，遵循 golang-migrate 命名规范 `{版本号}_{名称}.up.sql` / `{版本号}_{名称}.down.sql`，由 `cmd/migrate/migrate.go` 中的 `//go:embed all:migration` 内嵌进二进制。
 
-迁移按模型文件对应：`000001_admin` 对应 `internal/model/admin.go`，`000002_common` 对应 `internal/model/common.go`。种子数据保留单独迁移（`000003_seed`）。
+迁移按「集合」组织，**全部以目录归类**，所有集合共用一张版本表 `{prefix}schema_migrations`（表名带 `database.prefix`，与业务表前缀一致），以 `set_name` 列区分：
+- `migration/main/*.sql` → 集合 `main`（`000001_admin` 对应 `internal/model/admin.go`，`000002_common` 对应 `internal/model/common.go`，种子数据单独迁移 `000003_seed`）
+- `migration/{dir_name}/*.sql` → 集合 `{dir_name}`（目录名即集合名，可任意命名）
 
-通过 `aigo migrate up` 命令应用全部待执行迁移，`aigo migrate status` 查看状态，`aigo migrate create <name>` 创建新迁移文件。
+版本表结构为 `set_name / version / dirty / updated_at`；版本表读写由 `cmd/migrate/driver.go` 的 `setDriver` 覆盖（官方 postgres 驱动的 `SetVersion` 是 `TRUNCATE` 整表，无法多集合共享）。老库首次执行任意迁移命令时会自动升级结构：golang-migrate 默认的 `version` 单列主键表会被整表重建，原记录归入 `set_name='main'`。
 
-新增模型需创建对应的 up/down 迁移 SQL 文件，并按版本号递增命名；SQL 内以 `__PREFIX__` 作为表前缀占位符。
+`aigo migrate up` 默认按 `main → 各集合（字典序）` 顺序应用全部迁移，传 `--set=main|<dir_name>` 则只应用该集合；`status` / `version` 分集合展示；`down` / `force` **必须显式传 `--set=main|<dir_name>`**（缺少报错，避免误伤），`down --all` 回滚全部集合且与 `--set` 互斥；`create` 也可用 `--set` 指定目标集合，默认 `main`。
+
+新增模型一般需创建对应的 up/down 迁移 SQL 文件，并按版本号递增命名；SQL 内以 `__PREFIX__` 作为表前缀占位符。
 
 ### 身份令牌（Token）
 

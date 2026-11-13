@@ -2,6 +2,7 @@ package migrate
 
 import (
 	"embed"
+	"errors"
 	"fmt"
 	"net/url"
 	"time"
@@ -10,11 +11,13 @@ import (
 
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
-	"github.com/golang-migrate/migrate/v4/source/iofs"
 	"github.com/spf13/cobra"
 )
 
-//go:embed migrations/*.sql
+// migrationFS 迁移嵌入变量：migration/main/（主框架）与 migration/{name}/（其它集合）
+// 共用同一份目录树。集合的发现与版本记录隔离统一由 set.go 处理。
+//
+//go:embed all:migration
 var migrationFS embed.FS
 
 // NewCommand 返回数据库迁移命令组
@@ -22,7 +25,7 @@ func NewCommand() *cobra.Command {
 	root := &cobra.Command{
 		Use:           "migrate",
 		Short:         "数据库迁移工具，基于 golang-migrate",
-		Long:          "基于 golang-migrate 的数据库迁移工具，支持 up / down / status / version / drop / force / create 子命令",
+		Long:          "基于 golang-migrate 的迁移工具：cmd/migrate/migration 的每个目录为一个集合，所有集合在共享版本表 schema_migrations 中拥有独立的版本记录。默认 migrate up 应用全部集合，可用 --set 只处理指定集合。",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
@@ -39,26 +42,6 @@ func NewCommand() *cobra.Command {
 	}
 	root.AddCommand(upCmd(), downCmd(), statusCmd(), versionCmd(), dropCmd(), forceCmd(), createCmd())
 	return root
-}
-
-// newMigrate 基于内嵌迁移文件与项目数据库配置构造迁移实例
-func newMigrate() (*migrate.Migrate, error) {
-	src, err := iofs.New(migrationFS, "migrations")
-	if err != nil {
-		return nil, fmt.Errorf("加载内嵌迁移文件: %w", err)
-	}
-
-	// 将 __PREFIX__ 占位符替换为数据库表前缀
-	src = &prefixDriver{
-		Driver: src,
-		prefix: config.Get().Database.Prefix,
-	}
-
-	m, err := migrate.NewWithSourceInstance("iofs", src, dsn())
-	if err != nil {
-		return nil, fmt.Errorf("连接数据库: %w", err)
-	}
-	return m, nil
 }
 
 // dsn 依据项目数据库写库配置生成 PostgreSQL 连接 URL
@@ -79,20 +62,20 @@ func dsn() string {
 	return u.String()
 }
 
-// printVersion 打印当前迁移版本
-func printVersion(m *migrate.Migrate) error {
+// printSetVersion 打印指定集合的当前迁移版本，并返回数字版本（没有任何版本记录时返回 0）
+func printSetVersion(set Set, m *migrate.Migrate) (int, error) {
 	v, dirty, err := m.Version()
 	if err != nil {
-		if err == migrate.ErrNilVersion {
-			fmt.Println("当前版本: 0")
-			return nil
+		if errors.Is(err, migrate.ErrNilVersion) {
+			fmt.Printf("[%s] 当前版本: 0\n", set.Key)
+			return 0, nil
 		}
-		return err
+		return 0, err
 	}
 	state := "干净（无迁移失败）"
 	if dirty {
 		state = "存在脏数据（有迁移失败）"
 	}
-	fmt.Printf("当前版本: %d - %s\n", v, state)
-	return nil
+	fmt.Printf("[%s] 当前版本: %d - %s\n", set.Key, v, state)
+	return int(v), nil
 }
