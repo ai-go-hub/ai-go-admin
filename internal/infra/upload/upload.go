@@ -54,8 +54,9 @@ func NewService(repo *repoCommon.AttachmentRepository) *Service {
 	return &Service{repo: repo}
 }
 
-// Upload 上传文件，校验大小与后缀白名单，按 sha1 去重（命中则引用计数 +1 并复用已存文件），入库附件记录
-// driverName 指定上传驱动名称（如 local），topic 为业务分类（如 avatar、article），userID/userType 标识上传者
+// Upload 上传文件，校验大小与后缀白名单，按「topic + sha1」去重（命中则引用计数 +1 并复用已存文件），入库附件记录
+// driverName 指定上传驱动名称（如 local），topic 为业务分类（如 avatar、article），userID/userType 标识上传者。
+// 去重范围限于同一 topic：不同 topic 的相同文件各自入库、各自落盘（与上传路径模板中的 {topic} 一致）。
 func (s *Service) Upload(ctx context.Context, header *multipart.FileHeader, driverName string, topic string, userID uint, userType string) (*Result, error) {
 	cfg := config.Get().Upload
 
@@ -81,10 +82,10 @@ func (s *Service) Upload(ctx context.Context, header *multipart.FileHeader, driv
 		return nil, fmt.Errorf("读取上传文件: %w", err)
 	}
 
-	// 按 sha1 查询是否已存在（秒传去重）
+	// 按「topic + sha1」查询是否已存在（同 topic 内秒传去重）
 	now := time.Now()
 	sha1Hex := sha1HexOf(data)
-	att, err := s.repo.FindBySha1(ctx, sha1Hex)
+	att, err := s.repo.FindByTopicSha1(ctx, topic, sha1Hex)
 	if err != nil {
 		return nil, fmt.Errorf("查询附件: %w", err)
 	}
@@ -118,10 +119,18 @@ func (s *Service) Upload(ctx context.Context, header *multipart.FileHeader, driv
 		Quote:        1,
 		Driver:       driverName,
 		Sha1:         sha1Hex,
-		CreatedAt:    now,
-		LastUploadAt: now,
+		CreatedAt:    &now,
+		LastUploadAt: &now,
 	}
 	if err := s.repo.Save(ctx, att); err != nil {
+		// 并发上传同一文件：另一请求可能已插入同一 (topic, sha1) 记录，回查后按秒传处理，避免撞唯一索引报错
+		existing, findErr := s.repo.FindByTopicSha1(ctx, topic, sha1Hex)
+		if findErr == nil && existing != nil {
+			if incErr := s.repo.IncrementQuote(ctx, existing.ID, now, userID, userType); incErr != nil {
+				return nil, fmt.Errorf("更新附件引用: %w", incErr)
+			}
+			return s.buildResult(existing.URL, existing.Size, ext), nil
+		}
 		return nil, fmt.Errorf("入库附件: %w", err)
 	}
 
