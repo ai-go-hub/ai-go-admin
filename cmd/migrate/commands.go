@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/ai-go-hub/ai-go-admin/internal/infra/config"
+	"github.com/ai-go-hub/ai-go-admin/pkg/util"
 
 	"github.com/golang-migrate/migrate/v4"
 	"github.com/spf13/cobra"
@@ -494,6 +495,11 @@ func createCmd() *cobra.Command {
 		Short: "创建一对新的迁移 SQL 文件（版本号按目标目录自动递增）",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			// create 会往源码树写文件，必须确认当前目录是源码根，
+			// 否则会在编译后的部署目录里凭空建出 cmd/migrate/migration 假目录树
+			if !util.InSourceTree() {
+				return errors.New("create 需要在源码树根目录执行（当前非源码根，因为未找到源码根目录中标志性的 go.mod 文件）")
+			}
 			name := args[0]
 			if !migrationNamePattern.MatchString(name) {
 				return fmt.Errorf("迁移名称 %q 不合法：只能包含字母、数字、下划线和短横线，且以字母或数字开头", name)
