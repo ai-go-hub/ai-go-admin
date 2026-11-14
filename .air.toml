@@ -9,7 +9,7 @@ tmp_dir = "tmp"
   include_ext = ["go", "yaml", "yml", "env", "sql"]
 
   # 监听这些目录
-  include_dir = ["cmd", "internal", "config"]
+  include_dir = ["cmd", "config", "internal", "pkg", "plugin"]
 
   # 额外监听指定的文件
   include_file = [".env.yaml"]
@@ -23,8 +23,8 @@ tmp_dir = "tmp"
   # 排除正则匹配的文件（如测试文件）
   exclude_regex = ["_test\\.go$"]
 
-  # 排除不变的目录
-  exclude_unchanged = true
+  # 是否跳过「内容未变化」的写入事件，保持关闭，EnsureRebuild 方法靠写入事件触发重建
+  exclude_unchanged = false
 
   # 符号跟随
   follow_symlink = true
