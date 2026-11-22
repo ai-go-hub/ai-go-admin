@@ -185,6 +185,28 @@ func Init() error {
 	return nil
 }
 
+// GetSection 将指定的顶级配置键解码为泛型结构体
+//
+// 配置已由 Init 从配置文件、.env.yaml 与环境变量合并，这里直接读取已加载的数据。
+// section 对应的键必须在配置文件中存在，否则 panic。
+func GetSection[T any](key string) *T {
+	v := Viper()
+	if v == nil {
+		panic("config: 配置尚未初始化")
+	}
+
+	sub := v.Sub(key)
+	if sub == nil {
+		panic(fmt.Sprintf("config: 配置段 %q 不存在", key))
+	}
+
+	target := new(T)
+	if err := sub.Unmarshal(target); err != nil {
+		panic(fmt.Sprintf("config: 解析配置段 %q 失败: %v", key, err))
+	}
+	return target
+}
+
 // 返回全局配置副本
 func Get() Config {
 	mu.RLock()
