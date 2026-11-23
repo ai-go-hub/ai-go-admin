@@ -1,6 +1,6 @@
 import { readdirSync, writeFile } from 'fs'
 import { trimEnd } from 'lodash-es'
-import { spawn } from 'node:child_process'
+import { createServer } from 'vite'
 
 function formatTime(): string {
     const now = new Date()
@@ -58,15 +58,19 @@ async function start() {
     // 1. 生成 tcr.d.ts
     buildTableCellRendererType()
 
-    // 2. 启动 Vite 开发服务器
-    const vite = spawn('vite', ['--force'], {
-        stdio: 'inherit',
-        shell: true,
+    // 2. 使用 Vite 的 JS API 启动开发服务器
+    const server = await createServer({
+        // 等价于原命令中的 --force，强制重新预构建依赖
+        optimizeDeps: { force: true },
     })
+    await server.listen()
+    server.printUrls()
 
-    vite.on('exit', (code) => {
-        process.exit(code ?? 0)
-    })
+    const shutdown = async () => {
+        await server.close()
+        process.exit(0)
+    }
+    process.on('SIGINT', shutdown)
 }
 
 start()
