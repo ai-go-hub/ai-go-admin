@@ -19,6 +19,7 @@
 - **只使用 GET 和 POST 请求方式**：大多数 CDN/全站加速 服务对 PUT、DELETE 兼容性差
 - **GORM**：使用 `GORM` 的 `Generics API（gorm.G[Model](db)....）`，而不是 `Traditional API`，且在使用 `Generics API` 时，一般应直接使用全局 db 实例（`internal\infra\database\database.go` 中的 `DB` 可获取），调用操作方法时再传递合适的 ctx 即可
 - **避免 stutter**：包名已经表达的含义，结构体 / 函数不要再重复，如 `admin.AdminService` 改用 `admin.Service`
+- **仓储构造**：子仓储统一提供 `func NewXxxRepository(opts ...repository.Option) *XxxRepository`，将 `opts` 透传给 `repository.NewRepository`；`NewXxxRepository().WithDB(tx)` 与 `NewXxxRepository(repository.WithDB(tx))` 等价且都安全（每次都是新实例，后者无需覆写即可链式调用自定义方法）；严禁对已存在的共享实例（如路由 `init` 中注入服务的单例）调用 `.WithDB(...)`，该方法就地改写该实例的 db，事务结束后单例会指向已关闭的 tx
 - **源代码文件**：统一采用 UTF-8（无 BOM）编码；换行符统一使用 LF（\n）；文件末尾保留一个空行，行尾禁止空白空格
 
 ## 后端

@@ -17,9 +17,9 @@ type AdminRuleRepository struct {
 }
 
 // NewAdminRuleRepository 创建菜单和权限规则仓储实例
-func NewAdminRuleRepository() *AdminRuleRepository {
+func NewAdminRuleRepository(opts ...repository.Option) *AdminRuleRepository {
 	return &AdminRuleRepository{
-		Repository: repository.NewRepository[model.AdminRule](),
+		Repository: repository.NewRepository[model.AdminRule](opts...),
 	}
 }
 

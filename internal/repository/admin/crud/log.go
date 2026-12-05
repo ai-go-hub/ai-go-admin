@@ -16,9 +16,9 @@ type CrudLogRepository struct {
 }
 
 // NewCrudLogRepository 创建 CRUD 记录仓储实例
-func NewCrudLogRepository() *CrudLogRepository {
+func NewCrudLogRepository(opts ...repository.Option) *CrudLogRepository {
 	return &CrudLogRepository{
-		Repository: repository.NewRepository[model.CrudLog](),
+		Repository: repository.NewRepository[model.CrudLog](opts...),
 	}
 }
 

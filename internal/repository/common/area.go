@@ -15,9 +15,9 @@ type AreaRepository struct {
 }
 
 // NewAreaRepository 创建省份地区仓储实例
-func NewAreaRepository() *AreaRepository {
+func NewAreaRepository(opts ...repository.Option) *AreaRepository {
 	return &AreaRepository{
-		Repository: repository.NewRepository[model.Area](),
+		Repository: repository.NewRepository[model.Area](opts...),
 	}
 }
 

@@ -17,9 +17,9 @@ type AttachmentRepository struct {
 }
 
 // NewAttachmentRepository 创建附件仓储实例
-func NewAttachmentRepository() *AttachmentRepository {
+func NewAttachmentRepository(opts ...repository.Option) *AttachmentRepository {
 	return &AttachmentRepository{
-		Repository: repository.NewRepository[model.Attachment](),
+		Repository: repository.NewRepository[model.Attachment](opts...),
 	}
 }
 

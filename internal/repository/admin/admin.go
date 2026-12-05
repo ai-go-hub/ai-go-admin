@@ -15,9 +15,9 @@ type AdminRepository struct {
 }
 
 // NewAdminRepository 创建管理员仓储实例
-func NewAdminRepository() *AdminRepository {
+func NewAdminRepository(opts ...repository.Option) *AdminRepository {
 	return &AdminRepository{
-		Repository: repository.NewRepository[model.Admin](),
+		Repository: repository.NewRepository[model.Admin](opts...),
 	}
 }
 

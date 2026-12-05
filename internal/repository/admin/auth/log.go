@@ -14,9 +14,9 @@ type AdminLogRepository struct {
 }
 
 // NewAdminLogRepository 创建管理员日志仓储实例
-func NewAdminLogRepository() *AdminLogRepository {
+func NewAdminLogRepository(opts ...repository.Option) *AdminLogRepository {
 	return &AdminLogRepository{
-		Repository: repository.NewRepository[model.AdminLog](),
+		Repository: repository.NewRepository[model.AdminLog](opts...),
 	}
 }
 

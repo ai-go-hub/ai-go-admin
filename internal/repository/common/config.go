@@ -18,9 +18,9 @@ type ConfigRepository struct {
 }
 
 // NewConfigRepository 创建系统配置仓储实例
-func NewConfigRepository() *ConfigRepository {
+func NewConfigRepository(opts ...repository.Option) *ConfigRepository {
 	return &ConfigRepository{
-		Repository: repository.NewRepository[model.Config](),
+		Repository: repository.NewRepository[model.Config](opts...),
 	}
 }
 

@@ -15,9 +15,9 @@ type AdminGroupRepository struct {
 }
 
 // NewAdminGroupRepository 创建管理员分组仓储实例
-func NewAdminGroupRepository() *AdminGroupRepository {
+func NewAdminGroupRepository(opts ...repository.Option) *AdminGroupRepository {
 	return &AdminGroupRepository{
-		Repository: repository.NewRepository[model.AdminGroup](),
+		Repository: repository.NewRepository[model.AdminGroup](opts...),
 	}
 }
 

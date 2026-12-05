@@ -8,8 +8,8 @@ type {{.ModelName}}Repository struct {
 }
 
 // New{{.ModelName}}Repository 创建{{ if .Comment }}{{.Comment}}{{ end }}仓储实例
-func New{{.ModelName}}Repository() *{{.ModelName}}Repository {
+func New{{.ModelName}}Repository(opts ...repository.Option) *{{.ModelName}}Repository {
 	return &{{.ModelName}}Repository{
-		Repository: repository.NewRepository[{{.ModelPkg}}.{{.ModelName}}](),
+		Repository: repository.NewRepository[{{.ModelPkg}}.{{.ModelName}}](opts...),
 	}
 }{{ .Methods }}

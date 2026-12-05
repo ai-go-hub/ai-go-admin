@@ -16,9 +16,9 @@ type CaptchaRepository struct {
 }
 
 // NewCaptchaRepository 创建验证码仓储实例
-func NewCaptchaRepository() *CaptchaRepository {
+func NewCaptchaRepository(opts ...repository.Option) *CaptchaRepository {
 	return &CaptchaRepository{
-		Repository: repository.NewRepository[model.Captcha](),
+		Repository: repository.NewRepository[model.Captcha](opts...),
 	}
 }
 
