@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/ai-go-hub/ai-go-admin/internal/dto"
+	"github.com/ai-go-hub/ai-go-admin/internal/infra/config"
 	"github.com/ai-go-hub/ai-go-admin/internal/model"
 	"github.com/ai-go-hub/ai-go-admin/internal/repository"
 	repoAuth "github.com/ai-go-hub/ai-go-admin/internal/repository/admin/auth"
@@ -56,9 +57,12 @@ func (s *CrudLogService) Delete(ctx context.Context, opts service.Options) error
 			// 记录数据损坏时跳过，不影响其余记录
 			continue
 		}
-		removeGeneratedModule(table)
+		removeErr := removeGeneratedModule(table)
 		if err := s.removeMenuRules(ctx, table); err != nil {
 			return err
+		}
+		if removeErr != nil {
+			return removeErr
 		}
 
 		// 文件删除后，将该条记录的 Status 标记为已删除
@@ -71,14 +75,17 @@ func (s *CrudLogService) Delete(ctx context.Context, opts service.Options) error
 	return nil
 }
 
-// removeGeneratedModule 删除生成模块的代码文件、语言包、视图目录，并移除 router.go 中新增的空白导入（尽力而为）
-func removeGeneratedModule(table dto.CRUDTable) {
+// removeGeneratedModule 删除生成模块的代码文件、语言包、视图目录，并移除 router.go 中新增的空白导入。
+// web/ 开头的规范路径按 app.web_dir 映射到宿主前端目录；单个文件不存在时忽略。
+func removeGeneratedModule(table dto.CRUDTable) error {
 	// 删除期间暂停 air 热更新，避免文件未删完进程被重启中断
-	airx.Pause()
-	defer airx.Resume()
+	airx.Pause("CRUD")
+	defer airx.Resume("CRUD")
 
 	for _, file := range []string{table.ModelFile, table.HandlerFile, table.RepositoryFile, table.RouterFile, table.ServiceFile} {
-		filesystem.RemoveFileWithCleanup(file)
+		if err := removeProjectFile(file); err != nil {
+			return err
+		}
 	}
 
 	// 路由包若因本次删除而不含 .go 文件，则移除 router.go 中对应空白导入
@@ -89,13 +96,29 @@ func removeGeneratedModule(table dto.CRUDTable) {
 	// 语言包文件由视图目录推导: 解析 views 目录，再据此生成 lang 文件路径
 	if viewsBasic := ParseGenerateFileBasicData("views", table.WebViewsDir); viewsBasic.Path != "" {
 		langBasic := GenerateFileBasicData("lang", viewsBasic.Path, viewsBasic.App)
-		filesystem.RemoveFileWithCleanup(langBasic.CnFile)
-		filesystem.RemoveFileWithCleanup(langBasic.EnFile)
+		if err := removeProjectFile(langBasic.CnFile); err != nil {
+			return err
+		}
+		if err := removeProjectFile(langBasic.EnFile); err != nil {
+			return err
+		}
 	}
 
 	// 前端视图文件: 单独删除 index.vue 与 dialogForm.vue
-	filesystem.RemoveFileWithCleanup(table.WebViewsDir + "/index.vue")
-	filesystem.RemoveFileWithCleanup(table.WebViewsDir + "/dialogForm.vue")
+	if err := removeProjectFile(table.WebViewsDir + "/index.vue"); err != nil {
+		return err
+	}
+	return removeProjectFile(table.WebViewsDir + "/dialogForm.vue")
+}
+
+// removeProjectFile 删除项目内文件（web/ 规范路径按 app.web_dir 映射），文件不存在时忽略
+func removeProjectFile(rel string) error {
+	p, err := filesystem.ResolvePath(webTop, config.Get().App.WebDir, rel)
+	if err != nil {
+		return err
+	}
+	filesystem.RemoveFileWithCleanup(p)
+	return nil
 }
 
 // CrudLog 记录 CRUD 日志，ID 大于 0 时更新该记录状态，否则创建新记录

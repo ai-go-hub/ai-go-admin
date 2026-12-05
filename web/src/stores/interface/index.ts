@@ -12,6 +12,23 @@ export interface AdminInfo {
     super: boolean
 }
 
+/**
+ * Hub 登录用户信息（用于请求插件市场的数据等用途）
+ */
+export interface HubUserInfo {
+    id: number
+    avatar: string
+    username: string
+    nickname: string
+    lastLoginAt: string
+    lastLoginIp: string
+    money: number
+    score: number
+    email: string
+    mobile: string
+    token: string
+}
+
 export interface Menu {
     // 从 API 加载到的原始菜单数据
     rawData: RouteRecordRaw[]

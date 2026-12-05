@@ -109,6 +109,12 @@ func newSource(set Set, prefix string) (source.Driver, error) {
 	return &prefixDriver{Driver: src, prefix: prefix}, nil
 }
 
+// HasMigrations 判断集合在内嵌文件系统中是否存在可执行的迁移 SQL
+func HasMigrations(set Set) bool {
+	_, err := newSource(set, "")
+	return err == nil
+}
+
 // NewForSet 用配置中的 DSN 新建连接池，为集合构造迁移实例（CLI 使用）。
 // 每个集合各自持有连接池：m.Close() 会随驱动关闭连接（含连接池），逐集合建池、
 // 逐集合关闭，避免前一个集合的关闭动作影响后续集合。

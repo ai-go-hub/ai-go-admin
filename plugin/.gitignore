@@ -1,0 +1,18 @@
+# 插件目录：只让「插件状态」入库，其余一律忽略。
+#
+# 入库（换环境 clone / 生产构建后仍能识别、更新、卸载插件）：
+#   {uid}/info.yaml     插件元信息与唯一状态源
+#   {uid}/config.yaml   依赖声明、受保护文件、路由导入声明
+#   {uid}/.runtime      文件清单与 Origin（卸载按它删新增文件、还原被覆盖文件）
+#   backups/*-originals.zip  被覆盖的项目文件原件（卸载还原的唯一来源）
+#
+# 不入库：可再生的派生数据、插件包源码副本、解压/替换的临时目录、
+# 操作快照、上传与市场包留档、构建日志与运行日志。
+*
+!*/
+!/.gitignore
+!/go.mod
+!*/info.yaml
+!*/config.yaml
+!*/.runtime
+!backups/*-originals.zip

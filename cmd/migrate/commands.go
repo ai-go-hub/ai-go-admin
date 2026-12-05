@@ -1,7 +1,6 @@
 package migrate
 
 import (
-	"database/sql"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -48,18 +47,6 @@ type migEntry struct {
 	name    string
 }
 
-// currentVersion 返回集合当前版本；没有任何版本记录时返回 0
-func currentVersion(m *migrate.Migrate) (int, error) {
-	v, _, err := m.Version()
-	if err != nil {
-		if errors.Is(err, migrate.ErrNilVersion) {
-			return 0, nil
-		}
-		return 0, err
-	}
-	return int(v), nil
-}
-
 // pendingCount 统计从 current 出发可应用（up=true）或可回滚（up=false）的迁移数量，
 // 用于把 -n 的步数收敛到实际可用数量，避免 golang-migrate 的 ErrShortLimit（limit N short）
 func pendingCount(set Set, current int, up bool) (int, error) {
@@ -76,49 +63,10 @@ func pendingCount(set Set, current int, up bool) (int, error) {
 	return n, nil
 }
 
-// setState 版本表中某个集合的记录状态（没有记录时为零值：0 / 未脏）
-type setState struct {
-	version int
-	dirty   bool
-}
-
-// loadSetStates 读取版本表中全部集合的状态。
-// 直接查版本表（而不是走 golang-migrate 的 Version()），是为了拿到真实的 dirty 标记：
-// 首个迁移回滚失败时版本被记为 -1，m.Version() 会把它归一成 ErrNilVersion 并丢掉 dirty。
-func loadSetStates(db *sql.DB, prefix string) (map[string]setState, error) {
-	if err := EnsureVersionSchema(db, prefix); err != nil {
-		return nil, err
-	}
-	rows, err := db.Query(`SELECT ` + setNameColumn + `, version, dirty FROM ` + quoteIdent(versionTableName(prefix)))
-	if err != nil {
-		return nil, fmt.Errorf("读取迁移版本表失败: %w", err)
-	}
-	defer rows.Close()
-
-	states := make(map[string]setState, 4)
-	for rows.Next() {
-		var name string
-		var st setState
-		if err := rows.Scan(&name, &st.version, &st.dirty); err != nil {
-			return nil, fmt.Errorf("读取迁移版本记录失败: %w", err)
-		}
-		states[name] = st
-	}
-	return states, rows.Err()
-}
-
-// printSetState 打印集合当前状态（版本 -1 表示首个迁移回滚失败，同样属于脏状态）
-func printSetState(set Set, st setState) {
-	shown := st.version
-	state := "干净（无迁移失败）"
-	switch {
-	case st.version < 0:
-		shown = 0
-		state = "存在脏数据（首个迁移回滚失败，版本记录为 -1）"
-	case st.dirty:
-		state = "存在脏数据（有迁移失败）"
-	}
-	fmt.Printf("[%s] 当前版本: %d - %s\n", set.Key, shown, state)
+// printSetState 打印集合当前版本与状态。
+func printSetState(set Set, st SetState) {
+	version, desc := st.Summary()
+	fmt.Printf("[%s] 当前版本: %d - %s\n", set.Key, version, desc)
 }
 
 // resolveSets 解析本次要处理的集合：
@@ -230,11 +178,12 @@ func upCmd() *cobra.Command {
 					return fmt.Errorf("[%s] %w", set.Key, err)
 				}
 				if steps > 0 {
-					cur, cErr := currentVersion(m)
+					st, cErr := ReadState(set, config.Get().Database.Prefix)
 					if cErr != nil {
 						m.Close()
 						return wrapMigrateErr(set, "迁移", cErr)
 					}
+					cur := st.VersionOrZero()
 					n, nErr := pendingCount(set, cur, true)
 					if nErr != nil {
 						m.Close()
@@ -257,10 +206,12 @@ func upCmd() *cobra.Command {
 				} else {
 					fmt.Printf("[%s] 迁移完成\n", set.Key)
 				}
-				if _, err := printSetVersion(set, m); err != nil {
+				st, sErr := ReadState(set, config.Get().Database.Prefix)
+				if sErr != nil {
 					m.Close()
-					return err
+					return sErr
 				}
+				printSetState(set, st)
 				m.Close()
 			}
 			return nil
@@ -306,11 +257,12 @@ func downCmd() *cobra.Command {
 					if n <= 0 {
 						n = 1
 					}
-					cur, cErr := currentVersion(m)
+					st, cErr := ReadState(set, config.Get().Database.Prefix)
 					if cErr != nil {
 						m.Close()
 						return wrapMigrateErr(set, "回滚", cErr)
 					}
+					cur := st.VersionOrZero()
 					applied, nErr := pendingCount(set, cur, false)
 					if nErr != nil {
 						m.Close()
@@ -331,10 +283,12 @@ func downCmd() *cobra.Command {
 				} else {
 					fmt.Printf("[%s] 回滚完成\n", set.Key)
 				}
-				if _, err := printSetVersion(set, m); err != nil {
+				st, sErr := ReadState(set, config.Get().Database.Prefix)
+				if sErr != nil {
 					m.Close()
-					return err
+					return sErr
 				}
+				printSetState(set, st)
 				m.Close()
 			}
 			return nil
@@ -359,13 +313,7 @@ func statusCmd() *cobra.Command {
 				return err
 			}
 
-			db, err := sql.Open("postgres", dsn())
-			if err != nil {
-				return fmt.Errorf("连接数据库失败: %w", err)
-			}
-			defer db.Close()
-
-			states, err := loadSetStates(db, config.Get().Database.Prefix)
+			states, err := ReadStates(config.Get().Database.Prefix)
 			if err != nil {
 				return err
 			}
@@ -388,7 +336,7 @@ func statusCmd() *cobra.Command {
 					continue
 				}
 
-				current := max(st.version, 0)
+				current := st.VersionOrZero()
 				fmt.Printf("%-8s  %-9s  %s\n", "版本", "状态", "名称")
 				for i, mg := range migs {
 					// 版本号重复（同目录出现两个相同版本号的迁移文件）时给出警告：
@@ -423,13 +371,7 @@ func versionCmd() *cobra.Command {
 				return err
 			}
 
-			db, err := sql.Open("postgres", dsn())
-			if err != nil {
-				return fmt.Errorf("连接数据库失败: %w", err)
-			}
-			defer db.Close()
-
-			states, err := loadSetStates(db, config.Get().Database.Prefix)
+			states, err := ReadStates(config.Get().Database.Prefix)
 			if err != nil {
 				return err
 			}

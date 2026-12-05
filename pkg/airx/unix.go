@@ -45,3 +45,8 @@ func pauseProcess(pid int) {
 func resumeProcess(pid int) {
 	_ = syscall.Kill(pid, syscall.SIGCONT)
 }
+
+// binaryExt 返回类 Unix 平台的可执行文件后缀
+func binaryExt() string {
+	return ""
+}

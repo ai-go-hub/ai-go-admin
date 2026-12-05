@@ -1,0 +1,112 @@
+install: Install
+installing: Installing
+update: Update
+disableFirst: Disable the plugin before updating
+disableConfirmTip: Are you sure you want to disable the plugin?
+continueInit: Continue initialization
+detail: Details
+disable: Disable
+uninstall: Uninstall
+keepData: Keep plugin data tables
+keepDataTip: Keep checked to remove only the code and archive; unchecking rolls back this plugin's migrations and drops the tables during uninstall
+confirmUninstall: Uninstall this plugin?
+uid: UID
+pluginTitle: Title
+version: Version
+author: Author
+intro: Intro
+state: State
+phase: Phase
+error: Error
+migrationVersion: Migration Version
+modifiedFiles: Modified files
+updatedAt: Updated at
+noModified: None
+enableConfirmTitle: Confirmation required
+fileConflictTitle: Plugin file conflicts
+conflictTip: These files already exist with different content. Choose a solution to continue.
+conflictFile: File
+conflictSolution: Solution
+backupHeader: Back up?
+cover: Cover (original backed up)
+discard: Discard (keep existing file)
+initializingTitle: Plugin Installation
+disablingTitle: Disable Plugin
+uninstallingTitle: Uninstalling Plugin
+stepBackup: Backing up system files
+stepGoDeps: Installing server dependencies
+stepWebDeps: Installing frontend dependencies
+stepMigrate: Running database migrations
+stepFiles: Copying / moving files
+stepBootstrap: Injecting webBootstrap
+stepRouter: Writing router imports
+stepHook: Running install hook
+stepUpdateHook: Running update hook
+stepEnableHook: Running enable hook
+stepRuntime: Saving runtime manifest
+stepPrebuild: Pre-build validation
+stepUninstallArchive: Removing plugin archive
+stepUninstallHook: Running uninstall hook
+stepResidualClean: Cleaning plugin leftovers
+stepDisableHook: Running disable hook
+stepRouterClean: Removing router imports
+stepBootstrapClean: Removing webBootstrap
+stepFilesClean: Clearing installed files
+stepMigrateRollback: Rolling back migrations
+stepWebDepsClean: Removing frontend dependencies
+stepGoDepsClean: Removing server dependencies
+stepWaitRestart: Waiting for server rebuild
+disabling: Removing plugin files…
+uninstalling: Running uninstall flow…
+uninstallDone: Uninstalled
+uninstallFailed: Uninstall failed
+disableDone: Disabled
+disableFailed: Disable failed
+phaseFiles: Copying / moving files…
+phasePrebuild: Running pre-build validation…
+phaseHook: Running install hook…
+phaseEnable: Running enable hook…
+logEmpty: Waiting for command output…
+enable: Enable
+devOnly: Dev environment required
+phaseMigrating: Running database migrations…
+phaseDone: Initialization complete
+phaseFailed: Initialization failed
+phaseWaiting: Waiting to start…
+phaseWaitingRestart: Waiting for the service to restart…
+phaseWaitingReady: Operation finished, waiting for the server to finish rebuilding…
+autoReloadAfterClose: Restart Vite and reload the page after closing
+retry: Retry initialization
+retryDisable: Retry disable
+retryUninstall: Retry uninstall
+retryInstall: Retry installation
+close: Close
+finishAndReload: Done
+installFailed: Installation failed
+loadFailed: Failed to load plugin list
+initTimeout: Initialization timed out (10 minutes). Check the server log and retry.
+disabledDuringInstall: The plugin was disabled while installing, so initialization could not continue. Please install it again.
+disablingPlugin: Switching plugin state…
+binaryModeTip: This is a compiled single-binary deployment, so only the plugin list is available. Install, update, enable/disable and initialization require the full source tree and Go toolchain — do them in a development environment and ship the result.
+modifiedTitle: Disable plugin
+modifiedTip: The following plugin files have updates that will be overwritten when the plugin is disabled. Decide whether to back them up; the backup path will be printed in the logs below.
+modifiedFile: File
+backup: Back up
+continueDisable: Continue disabling
+depConflictTitle: Dependency version conflicts
+depConflictTip: The following dependencies already exist with a different version. Choose to keep the project version or use the plugin version.
+depModule: Dependency
+depType: Type
+depTypeGo: Server
+depTypeWeb: Frontend
+depTypeWebDev: Frontend dev
+depProjectVersion: Project version
+depPluginVersion: Plugin version
+depUsePlugin: Use plugin version
+depKeepProject: Keep project version
+continueInstall: Continue installation
+depsHint: Disabling removes the plugin code, so these dependencies are uninstalled too; packages still used by other plugins are kept.
+depName: Dependency
+depSharedHeader: Shared by other plugins
+depNotShared: No
+depHostOwned: Host dependency (kept)

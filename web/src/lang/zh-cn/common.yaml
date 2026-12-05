@@ -105,3 +105,37 @@ color: 颜色
 iconSelect: 图标选择
 areaSelect: 省份区域选择
 remoteSelect: 远程下拉
+
+hubAccount:
+    title: 用户信息
+    loginTitle: 登录到 AI GO ADMIN 开源社区
+    registerTitle: 注册 AI GO ADMIN 开源社区账号
+    usernamePlaceholder: 请输入用户名
+    passwordPlaceholder: 请输入密码
+    remember: 记住我
+    login: 登录
+    logout: 退出登录
+    loginSuccess: 登录成功
+    loginFailed: 登录失败，请稍后重试
+    logoutSuccess: 已退出
+    register: 注册
+    registerSuccess: 注册成功
+    registerFailed: 注册失败，请稍后重试
+    usernameFormat: 用户名长度须为 3-16 个字符，以字母开头，且只能包含字母、数字和下划线
+    emailPlaceholder: 请输入邮箱
+    emailRequired: 请输入邮箱
+    emailInvalid: 邮箱格式不正确
+    passwordLength: 密码长度须为 6-72 个字符
+    codePlaceholder: 请输入邮箱验证码
+    codeRequired: 请输入邮箱验证码
+    sendCode: 获取验证码
+    resendIn: '{seconds} 秒后重发'
+    codeSent: 验证码已发送，请注意查收
+    codeSendFailed: 验证码发送失败，请稍后再试
+    loginRequired: 请先登录开源社区账号
+    score: 积分
+    money: 余额
+    email: 邮箱
+    mobile: 手机
+    lastLoginAt: 最后登录
+    lastLoginIp: 最后登录 IP

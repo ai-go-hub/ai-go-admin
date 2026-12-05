@@ -2,14 +2,12 @@ package migrate
 
 import (
 	"embed"
-	"errors"
 	"fmt"
 	"net/url"
 	"time"
 
 	"github.com/ai-go-hub/ai-go-admin/internal/infra/config"
 
-	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
 	"github.com/spf13/cobra"
 )
@@ -60,22 +58,4 @@ func dsn() string {
 	}
 	u.RawQuery = q.Encode()
 	return u.String()
-}
-
-// printSetVersion 打印指定集合的当前迁移版本，并返回数字版本（没有任何版本记录时返回 0）
-func printSetVersion(set Set, m *migrate.Migrate) (int, error) {
-	v, dirty, err := m.Version()
-	if err != nil {
-		if errors.Is(err, migrate.ErrNilVersion) {
-			fmt.Printf("[%s] 当前版本: 0\n", set.Key)
-			return 0, nil
-		}
-		return 0, err
-	}
-	state := "干净（无迁移失败）"
-	if dirty {
-		state = "存在脏数据（有迁移失败）"
-	}
-	fmt.Printf("[%s] 当前版本: %d - %s\n", set.Key, v, state)
-	return int(v), nil
 }

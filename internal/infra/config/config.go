@@ -14,8 +14,12 @@ import (
 
 // 应用配置
 type App struct {
-	Name     string
-	Timezone string
+	Name              string
+	Version           string
+	Timezone          string
+	HubURL            string `mapstructure:"hub_url"`
+	PluginPureInstall bool   `mapstructure:"plugin_pure_install"`
+	WebDir            string `mapstructure:"web_dir"`
 }
 
 // 服务配置

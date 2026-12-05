@@ -142,6 +142,7 @@ func (s *AdminService) Init(ctx context.Context, adminSession *dto.AdminSession)
 	siteConfig["timezone"] = config.Get().App.Timezone
 	siteConfig["cdn_url"] = config.Get().CDN.URL
 	siteConfig["cdn_url_params"] = config.Get().CDN.URLParams
+	siteConfig["hub_url"] = config.Get().App.HubURL
 
 	// 2. 当前管理员拥有的权限规则（菜单）列表
 	perm := permission.New()

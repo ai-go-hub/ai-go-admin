@@ -1,0 +1,73 @@
+refresh: Refresh
+uploadZipTip: Upload a ZIP package to install
+uploadInstall: Upload Install
+localModuleTip: Uploaded / installed plugins
+localModule: Local Plugins
+searchPlaceholder: Search is actually very simple
+allCategory: All
+loading: Loading...
+noMore: No more...
+notInstalled: Not installed
+unknownState: Unknown state
+installed: Installed
+conflictPending: Conflict pending
+directoryOccupied: Directory occupied
+disabled: Disabled
+initializing: Initializing
+failed: Failed
+newVersion: New version
+detailTitle: Plugin Details
+moduleStatus: Plugin status
+version: Version
+author: Author
+intro: Intro
+category: Category
+downloadCount: Downloads
+lastUpdated: Last updated
+stateDetail: State details
+updateLog: Update log
+uploadWarningTitle: 'Make sure the plugin package comes from a trusted source, otherwise the system may be damaged, because:'
+uploadWarning1: Plugins can modify and add system files
+uploadWarning2: Plugins can execute SQL commands and code
+uploadWarning3: Plugins can install new frontend and backend dependencies
+dragTip: Drag the plugin package file here or
+clickUpload: Click me to upload
+price: Price
+score: points
+free: Free
+freeGet: Get Free
+buy: Buy
+buySuccess: Purchased successfully
+paySuccess: Payment successful
+notFound: Plugin not found in the store
+orderFailed: Failed to create order, please try again later
+
+authorization: Authorization
+purchased: Purchased
+authorizationHint: License status and downloadable versions are shown after you click Install/Update
+permanent: Permanent
+expiresAt: Valid until {time}
+expired: Authorization expired
+expiredHint: Versions published before expiry can still be installed/downloaded. Renew to get newer versions.
+expiredTip: Your authorization expired on {time}; only versions published before expiry can be downloaded.
+renew: Renew
+versionSelect: Select version
+publishedAt: Published at
+systemRequirement: System requirement
+currentVersion: Current version
+downloadable: Downloadable
+needRenew: Renew required
+notDownloadable: Not downloadable
+noVersion: No version available
+payTitle: Pay for order
+orderTitle: Order title
+orderSn: Order No.
+orderPrice: Order amount
+payScore: Pay with points
+payWechat: WeChat Pay
+payAlipay: Alipay
+payBalance: Pay with balance
+payWechatTip: Scan the QR code above with WeChat to complete payment
+payAlipayTip: Scan the QR code above with Alipay to complete payment
+payFailed: Failed to initiate payment, please try again later
+payClosed: The payment order has been closed, please choose a payment method again

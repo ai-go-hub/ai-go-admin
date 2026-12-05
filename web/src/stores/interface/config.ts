@@ -13,6 +13,7 @@ export interface Lang {
 export interface Site {
     name: string
     cdnUrl: string
+    hubUrl: string
     version: string
     timezone: string
     recordNumber: string

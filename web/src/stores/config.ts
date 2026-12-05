@@ -23,6 +23,7 @@ export const useConfig = defineStore(
         const site: Site = reactive({
             name: '',
             cdnUrl: '',
+            hubUrl: '',
             version: '',
             timezone: '',
             recordNumber: '',

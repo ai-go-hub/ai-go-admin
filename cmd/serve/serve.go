@@ -9,6 +9,8 @@ import (
 	"github.com/ai-go-hub/ai-go-admin/internal/middleware"
 	"github.com/ai-go-hub/ai-go-admin/internal/router"
 
+	_ "github.com/ai-go-hub/ai-go-admin/internal/plugin"
+
 	"github.com/gin-gonic/gin"
 	"github.com/spf13/cobra"
 )

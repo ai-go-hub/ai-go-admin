@@ -19,7 +19,13 @@ import (
 	"github.com/ai-go-hub/ai-go-admin/pkg/util"
 )
 
-// GenBaseDir 各类生成文件的基准目录
+// webTop 包内规范路径中表示宿主前端的首段。
+// 这是协议常量而不是 web_dir 的配置项：生成记录与菜单数据里的前端路径永远写成 web/...，
+// 只有落盘时才按 app.web_dir 映射，使换目录部署时历史记录仍然可用。
+const webTop = "web"
+
+// GenBaseDir 各类生成文件的基准目录。
+// views / lang 是「包内规范路径」：首段固定 webTop，实际落位时按 app.web_dir 映射（见 filesystem.ResolvePath）。
 var GenBaseDir = map[string]string{
 	"model":      `internal/model`,
 	"handler":    `internal/handler`,
@@ -228,9 +234,14 @@ func LastDirName(path string) string {
 	return path
 }
 
-// WriteGeneratedFile 将内容写入项目内的生成文件（自动创建目录），Go 文件写入后自动执行 go fmt
+// WriteGeneratedFile 将内容写入项目内的生成文件（自动创建目录），Go 文件写入后自动执行 go fmt。
+// relPath 为项目相对路径，首段 web/ 的按 app.web_dir 映射到宿主前端目录。
 func WriteGeneratedFile(relPath, content string) error {
-	path, ok := filesystem.AbsInProject(relPath)
+	mapped, err := filesystem.ResolvePath(webTop, config.Get().App.WebDir, relPath)
+	if err != nil {
+		return err
+	}
+	path, ok := filesystem.AbsInProject(mapped)
 	if !ok {
 		return errors.New("生成文件路径不合法: " + relPath)
 	}
@@ -244,6 +255,16 @@ func WriteGeneratedFile(relPath, content string) error {
 		return filesystem.FormatGoFile(path)
 	}
 	return nil
+}
+
+// FormatWebFile 用宿主前端目录里的 prettier 格式化生成的前端代码（文件或目录）。
+// relPath 为包内规范路径，先按 app.web_dir 映射；
+func FormatWebFile(relPath string) error {
+	absDir, dirRel, err := filesystem.ResolveDir(config.Get().App.WebDir, webTop)
+	if err != nil {
+		return err
+	}
+	return filesystem.FormatWithPrettier(absDir, filesystem.RewriteTop(relPath, webTop, dirRel))
 }
 
 // RenderTmpl 执行模板并返回渲染结果

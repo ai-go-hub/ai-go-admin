@@ -12,7 +12,6 @@ import (
 
 	"github.com/ai-go-hub/ai-go-admin/internal/dto"
 	"github.com/ai-go-hub/ai-go-admin/internal/service/admin/crud"
-	"github.com/ai-go-hub/ai-go-admin/pkg/filesystem"
 	"github.com/ai-go-hub/ai-go-admin/pkg/util"
 )
 
@@ -139,10 +138,10 @@ func CreateLangFile(ctx context.Context, basic map[string]dto.GenerateFileBasicD
 		return err
 	}
 	// 执行 prettier 格式化语言包
-	if err := filesystem.FormatWithPrettier(info.CnFile); err != nil {
+	if err := crud.FormatWebFile(info.CnFile); err != nil {
 		return err
 	}
-	return filesystem.FormatWithPrettier(info.EnFile)
+	return crud.FormatWebFile(info.EnFile)
 }
 
 // yamlQuote 需要时给 YAML 标量/键加引号

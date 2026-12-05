@@ -150,6 +150,7 @@ import router from '@/router'
 import { useAdminInfo } from '@/stores/adminInfo'
 import { useConfig } from '@/stores/config'
 import { ADMIN_INFO } from '@/stores/constant/cacheKey'
+import { useHubUserInfo } from '@/stores/hubUserInfo'
 import { auth, fullURL } from '@/utils/common'
 import { Local, Session } from '@/utils/storage'
 import { hotUpdateState, reloadServer } from '@/utils/vite'
@@ -204,6 +205,8 @@ const onAdminInfo = () => {
 const onLogout = () => {
     logout().then(() => {
         Local.remove(ADMIN_INFO)
+        // 后台退出时同步清理插件市场用户身份，避免下一个管理员继承上一个 Hub 账号
+        useHubUserInfo().clear()
         router.go(0)
     })
 }

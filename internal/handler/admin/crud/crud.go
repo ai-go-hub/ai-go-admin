@@ -328,8 +328,8 @@ func (h *Handler) Generate(c *gin.Context) {
 	}
 
 	// 生成期间暂停 air 热更新，避免写入代码触发重编译重启导致本请求被中断
-	airx.Pause()
-	defer airx.Resume()
+	airx.Pause("CRUD")
+	defer airx.Resume("CRUD")
 
 	// 记录生成日志
 	logID, err := svcCrud.CrudLog(c.Request.Context(), h.repo, dto.CrudLogData{
@@ -436,7 +436,7 @@ func (h *Handler) Generate(c *gin.Context) {
 	}
 
 	// 同时格式化 index.vue / dialogForm.vue 的代码
-	if err := filesystem.FormatWithPrettier(generateFileBasicData["views"].Dir); err != nil {
+	if err := svcCrud.FormatWebFile(generateFileBasicData["views"].Dir); err != nil {
 		failLog("格式化 index.vue / dialogForm.vue 文件失败: " + err.Error())
 		return
 	}

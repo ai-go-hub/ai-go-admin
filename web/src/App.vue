@@ -10,6 +10,7 @@ import { init as viteInit } from '@/utils/vite'
 import elEn from 'element-plus/es/locale/lang/en'
 import elZhCn from 'element-plus/es/locale/lang/zh-cn'
 import { computed, onMounted } from 'vue'
+// Plugin import marker. Please do not remove.
 
 const config = useConfig()
 
@@ -22,5 +23,6 @@ const elLocale = computed(() => elLocales[config.lang.active] || elLocales[confi
 
 onMounted(() => {
     viteInit()
+    // Plugin onMounted marker. Please do not remove.
 })
 </script>

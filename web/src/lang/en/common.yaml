@@ -105,3 +105,37 @@ color: Color
 iconSelect: Icon select
 areaSelect: Area select
 remoteSelect: Remote select
+
+hubAccount:
+    title: Account
+    loginTitle: Sign in to AI GO ADMIN Community
+    registerTitle: Create your AI GO ADMIN Community account
+    usernamePlaceholder: Please enter the username
+    passwordPlaceholder: Please enter the password
+    remember: Remember me
+    login: Sign in
+    logout: Sign out
+    loginSuccess: Signed in
+    loginFailed: Sign-in failed
+    logoutSuccess: Signed out
+    register: Register
+    registerSuccess: Registered
+    registerFailed: Registration failed
+    usernameFormat: Username must be 3-16 characters, start with a letter, and contain only letters, digits and underscores
+    emailPlaceholder: Email address
+    emailRequired: Please enter the email
+    emailInvalid: Invalid email format
+    passwordLength: Password must be 6-72 characters
+    codePlaceholder: Email verification code
+    codeRequired: Please enter the verification code
+    sendCode: Send code
+    resendIn: 'Resend in {seconds}s'
+    codeSent: Code sent, please check your inbox
+    codeSendFailed: Failed to send the code, please try again later
+    loginRequired: Please sign in first
+    score: Points
+    money: Balance
+    email: Email
+    mobile: Mobile
+    lastLoginAt: Last login
+    lastLoginIp: Last login IP

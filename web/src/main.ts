@@ -10,6 +10,7 @@ import 'element-plus/theme-chalk/display.css'
 import mitt from 'mitt'
 import { createApp } from 'vue'
 import '@/styles/index.scss'
+// Plugin import marker. Please do not remove.
 
 async function start() {
     const app = createApp(App)
@@ -24,6 +25,7 @@ async function start() {
     registerIcons(app) // icon
     registerDirectives(app) // 指令
 
+    // Plugin start marker. Please do not remove.
     app.mount('#app')
 
     // 将 mitt 事件总线挂载到 vue 全局属性

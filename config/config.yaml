@@ -1,6 +1,14 @@
 app:
   name: ai-go-admin
+  version: v1.0.0
   timezone: Asia/Shanghai
+  hub_url: https://api.ai-go-hub.com # 中心接口地址（用于请求插件市场的数据等用途）
+  plugin_pure_install: true # 是否使用纯净模式安装插件:true=移动文件方式安装（不保留副本）,false=复制方式安装
+
+  # 宿主前端目录（相对项目根，也可填绝对路径，但必须在项目根内）。
+  # 插件包与 CRUD 生成的前端文件固定按 web/... 书写，落位时映射到该目录；pnpm add/remove、prettier 也在此执行。
+  # 改名时记得同步 .air.toml 的 exclude_dir。
+  web_dir: web
 
 server:
   # 服务端口

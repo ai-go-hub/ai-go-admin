@@ -1,4 +1,5 @@
 import type { ClickRequest } from '@/components/clickCaptcha/index'
+import { useConfig } from '@/stores/config'
 import { uuid } from '@/utils/random'
 import request from '@/utils/request'
 import type { AxiosRequestConfig } from 'axios'
@@ -134,4 +135,14 @@ export function ping() {
             showNetworkErrorMessage: false,
         }
     )
+}
+
+// ==================== Hub 相关（用于请求插件市场的数据等用途）====================
+
+/**
+ * Hub 接口地址；
+ * hub_url 是后台配置项，随 /admin/init 的站点配置下发并存入 config 仓库，这里只做取值与前缀裁剪
+ */
+export const hubBase = (): string => {
+    return useConfig().site.hubUrl.replace(/\/$/, '')
 }

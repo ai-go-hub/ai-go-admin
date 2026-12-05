@@ -3,7 +3,16 @@ package util
 import (
 	"os"
 	"os/exec"
+	"time"
 )
+
+// bootAt 进程启动时刻（Unix 毫秒），可作为本次进程的标识
+var bootAt = time.Now().UnixMilli()
+
+// BootAt 返回当前进程启动时刻（Unix 毫秒）
+func BootAt() int64 {
+	return bootAt
+}
 
 // InSourceTree 判断当前工作目录是否为项目源码树根。
 //

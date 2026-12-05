@@ -82,3 +82,8 @@ func resumeProcess(pid int) {
 	defer windows.CloseHandle(handle)
 	ntResumeProcess.Call(uintptr(handle))
 }
+
+// binaryExt 返回 Windows 可执行文件后缀
+func binaryExt() string {
+	return ".exe"
+}
