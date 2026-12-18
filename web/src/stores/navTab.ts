@@ -1,6 +1,6 @@
+import { layoutNavTabsRef } from '@/hooks/useLayoutRef'
 import i18n from '@/lang/index'
 import type { NavTab } from '@/stores/interface/index'
-import { layoutNavTabsRef } from '@/stores/ref'
 import { getMenuDataByRoute } from '@/utils/common'
 import { isEmpty } from 'lodash-es'
 import { defineStore } from 'pinia'

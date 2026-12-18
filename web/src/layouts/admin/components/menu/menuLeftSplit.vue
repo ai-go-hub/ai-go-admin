@@ -11,7 +11,7 @@
                     :unique-opened="config.layout.menuUniqueOpened"
                     :default-active="state.primaryDefaultActive"
                     :collapse="true"
-                    :ref="layoutMenuRef"
+                    ref="layoutMenuRef"
                 >
                     <el-menu-item
                         v-for="menu in menuStore.rawData"
@@ -45,11 +45,11 @@
 </template>
 
 <script setup lang="ts">
+import { layoutMenuScrollbarRef, useLayoutMenuRef } from '@/hooks/useLayoutRef'
 import AsideFooterToolbar from '@/layouts/admin/components/aside/toolbar/footer.vue'
 import MenuLeftSplitTree from '@/layouts/admin/components/menu/menuLeftSplitTree.vue'
 import { useConfig } from '@/stores/config'
 import { useMenu } from '@/stores/menu'
-import { layoutMenuRef, layoutMenuScrollbarRef } from '@/stores/ref'
 import { getMenuDataByRoute } from '@/utils/common'
 import { getMenuKey, openMenu } from '@/utils/router'
 import type { MenuInstance, ScrollbarInstance } from 'element-plus'
@@ -60,6 +60,8 @@ const route = useRoute()
 const config = useConfig()
 const menuStore = useMenu()
 const menuWidth = computed(() => config.getMenuWidth())
+
+useLayoutMenuRef()
 
 const state = reactive({
     primaryDefaultActive: '',

@@ -14,7 +14,7 @@
                     '--el-menu-hover-text-color': config.getColorValue('headerBarTabColor'),
                 }"
                 popper-class="menu-horizontal-streamline-popper"
-                :ref="layoutMenuRef"
+                ref="layoutMenuRef"
                 class="menu-horizontal"
                 mode="horizontal"
                 :default-active="state.defaultActive"
@@ -27,12 +27,12 @@
 </template>
 
 <script setup lang="ts">
+import { layoutMenuScrollbarRef, useLayoutMenuRef } from '@/hooks/useLayoutRef'
 import Logo from '@/layouts/admin/components/logo.vue'
 import MenuTree from '@/layouts/admin/components/menu/menuTree.vue'
 import NavMenu from '@/layouts/admin/components/navMenu.vue'
 import { useConfig } from '@/stores/config'
 import { useMenu } from '@/stores/menu'
-import { layoutMenuRef, layoutMenuScrollbarRef } from '@/stores/ref'
 import { getMenuDataByRoute } from '@/utils/common'
 import horizontalScroll from '@/utils/horizontalScroll'
 import { getMenuKey } from '@/utils/router'
@@ -42,6 +42,8 @@ import { onBeforeRouteUpdate, useRoute, type RouteLocationNormalizedLoaded } fro
 const menu = useMenu()
 const route = useRoute()
 const config = useConfig()
+
+useLayoutMenuRef()
 
 const state = reactive({
     defaultActive: '',
