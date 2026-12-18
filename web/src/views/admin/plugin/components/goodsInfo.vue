@@ -204,9 +204,8 @@
 </template>
 
 <script setup lang="ts">
+import MdPreview from '@/components/mdPreview/index.vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { MdPreview } from 'md-editor-v3'
-import 'md-editor-v3/lib/style.css'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
