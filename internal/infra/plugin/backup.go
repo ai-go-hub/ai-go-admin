@@ -121,7 +121,7 @@ func (s *Snapshot) Archive(zipPath string) error {
 // 返回值是包内规范路径（首段 web/ 表示宿主前端）：实际落盘位置由 Snapshot 在读写时映射，
 // 因此这里始终写 web/，不随 app.web_dir 改变。
 func ToolchainFiles() []string {
-	files := []string{"go.mod", "go.sum", routerreg.RouterFile, "web/package.json", "web/pnpm-lock.yaml"}
+	files := []string{"go.mod", "go.sum", routerreg.RouterFile, "web/package.json", "web/pnpm-lock.yaml", "web/pnpm-workspace.yaml"}
 	for _, t := range bootstrapTargets {
 		if !slices.Contains(files, t.path) {
 			files = append(files, t.path)

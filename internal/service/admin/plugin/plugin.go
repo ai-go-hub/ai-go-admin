@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/ai-go-hub/ai-go-admin/internal/infra/config"
@@ -1080,6 +1081,59 @@ func goGetStream(uid string, deps []string, depDecisions map[string]string) erro
 	return nil
 }
 
+type pnpmRunner func(dir string, args []string, logf func(string)) error
+
+// pnpmLogCheck 执行 pnpm 命令并检查输出日志。
+//
+// 命中未授权的依赖构建脚本错误（ERR_PNPM_IGNORED_BUILDS / Ignored build scripts）时，
+// 自动执行一次 pnpm approve-builds --all 授权构建脚本，再重试一次原命令；
+// 仅自动重试一次，重试仍失败或 approve-builds 本身失败时直接返回错误。
+func pnpmLogCheck(uid, dir string, args []string, run pnpmRunner) error {
+	if run == nil {
+		run = func(dir string, args []string, logf func(string)) error {
+			return pluginx.RunCommandStream(dir, "pnpm", args, logf)
+		}
+	}
+
+	var ignoredBuilds atomic.Bool
+	logLine := func(line string) {
+		if isPnpmIgnoredBuildsOutput(line) {
+			ignoredBuilds.Store(true)
+		}
+		appendLog(uid, line)
+	}
+	appendLog(uid, "$ pnpm "+strings.Join(args, " "))
+	err := run(dir, args, logLine)
+	if err == nil {
+		return nil
+	}
+	if !ignoredBuilds.Load() && !isPnpmIgnoredBuildsOutput(err.Error()) {
+		return fmt.Errorf("安装前端依赖失败: %w", err)
+	}
+
+	appendLog(uid, "检测到 pnpm 未授权的依赖构建脚本，自动执行 pnpm approve-builds --all 后重试 ...")
+	appendLog(uid, "$ pnpm approve-builds --all")
+	if approveErr := run(dir, []string{"approve-builds", "--all"}, func(line string) {
+		appendLog(uid, line)
+	}); approveErr != nil {
+		return fmt.Errorf("安装前端依赖失败: %w；自动执行 pnpm approve-builds --all 失败，请手动重试: %v", err, approveErr)
+	}
+
+	appendLog(uid, "$ pnpm "+strings.Join(args, " "))
+	if retryErr := run(dir, args, func(line string) {
+		appendLog(uid, line)
+	}); retryErr != nil {
+		return fmt.Errorf("安装前端依赖失败（已自动执行 pnpm approve-builds --all 并重试）: %w", retryErr)
+	}
+	return nil
+}
+
+// isPnpmIgnoredBuildsOutput 判断 pnpm 输出是否表示存在未授权的依赖构建脚本。
+func isPnpmIgnoredBuildsOutput(text string) bool {
+	return strings.Contains(text, "ERR_PNPM_IGNORED_BUILDS") ||
+		strings.Contains(text, "Ignored build scripts")
+}
+
 // webAddStream 在宿主前端目录（app.web_dir）流式执行 pnpm add / add -D，输出写入实时日志
 func webAddStream(uid string, cfg *pluginx.Config, depDecisions map[string]string) error {
 	if len(cfg.WebDependencies) == 0 && len(cfg.WebDevDependencies) == 0 {
@@ -1095,15 +1149,13 @@ func webAddStream(uid string, cfg *pluginx.Config, depDecisions map[string]strin
 	}
 
 	if args := webAddArgs(uid, cfg.WebDependencies, depDecisions); len(args) > 0 {
-		appendLog(uid, "$ pnpm add "+strings.Join(args, " "))
-		if err := pluginx.RunCommandStream(dir, "pnpm", append([]string{"add"}, args...), func(line string) { appendLog(uid, line) }); err != nil {
-			return fmt.Errorf("安装前端依赖失败: %w", err)
+		if err := pnpmLogCheck(uid, dir, append([]string{"add"}, args...), nil); err != nil {
+			return err
 		}
 	}
 	if args := webAddArgs(uid, cfg.WebDevDependencies, depDecisions); len(args) > 0 {
-		appendLog(uid, "$ pnpm add -D "+strings.Join(args, " "))
-		if err := pluginx.RunCommandStream(dir, "pnpm", append([]string{"add", "-D"}, args...), func(line string) { appendLog(uid, line) }); err != nil {
-			return fmt.Errorf("安装前端开发依赖失败: %w", err)
+		if err := pnpmLogCheck(uid, dir, append([]string{"add", "-D"}, args...), nil); err != nil {
+			return err
 		}
 	}
 	return nil
