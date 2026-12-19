@@ -1,24 +1,31 @@
 captcha:
-  # 分模块的验证码开关
+  # 逻辑验证码（可服务于邮件、短信等渠道下发的纯文本类验证码）
+  logic:
+    length: 6    # 默认验证码位数
+    expire: 300  # 有效期（秒）
+    attempts: 5  # 单个验证码允许的最大错误次数，达到即作废（至少 1 次）
+
+  # 点选验证码开关（分模块）
   switches:
     admin_login: true
-  # 验证元素类型，可选值:chinese=中文文字,uppercase=大写字母,icon=图标
+
+  # 点选验证码元素类型，可选值:chinese=中文文字,uppercase=大写字母,icon=图标
   elements:
     - chinese
     - icon
-  # 验证元素个数（用户需要按顺序点击的正确元素数量）
+  # 点选验证码元素个数（用户需要按顺序点击的正确元素数量）
   length: 2
-  # 混淆元素个数
+  # 点选验证码混淆元素个数
   confusion_length: 2
-  # 验证码默认过期时间（秒）
+  # 点选验证码默认过期时间（秒）
   expire: 600
-  # 字体文件
+  # 点选验证码字体文件
   font_path: "asset/font/SourceHanSansCN-Normal.ttf"
-  # 背景图资源目录
+  # 点选验证码背景图资源目录
   background_dir: "asset/captcha/click/background"
-  # 图标资源目录
+  # 点选验证码图标资源目录
   icon_dir: "asset/captcha/click/icon"
-  # 图标元数据:cn_name=中文名,en_name=英文名和文件名
+  # 点选验证码图标元数据:cn_name=中文名,en_name=英文名和文件名
   icons:
     - en_name: "aeroplane"
       cn_name: "飞机"

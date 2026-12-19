@@ -71,17 +71,26 @@ type CaptchaSwitches struct {
 	AdminLogin bool `mapstructure:"admin_login"`
 }
 
+// 逻辑验证码配置，服务于邮件、短信等渠道下发的纯文本类验证码
+// 只管验证码本身（位数、有效期、试错上限），发送频率等渠道策略不在此列
+type LogicCaptchaConfig struct {
+	Length   int `mapstructure:"length"`   // 验证码位数
+	Expire   int `mapstructure:"expire"`   // 有效期（秒）
+	Attempts int `mapstructure:"attempts"` // 单个验证码允许的最大错误次数，达到即作废
+}
+
 // 验证码配置
 type CaptchaConfig struct {
-	Switches        CaptchaSwitches `mapstructure:"switches"`
-	Elements        []string        `mapstructure:"elements"`
-	Length          int             `mapstructure:"length"`
-	ConfusionLength int             `mapstructure:"confusion_length"`
-	Expire          int             `mapstructure:"expire"`
-	FontPath        string          `mapstructure:"font_path"`
-	BackgroundDir   string          `mapstructure:"background_dir"`
-	IconDir         string          `mapstructure:"icon_dir"`
-	Icons           []IconConfig    `mapstructure:"icons"`
+	Logic           LogicCaptchaConfig `mapstructure:"logic"`
+	Switches        CaptchaSwitches    `mapstructure:"switches"`
+	Elements        []string           `mapstructure:"elements"`
+	Length          int                `mapstructure:"length"`
+	ConfusionLength int                `mapstructure:"confusion_length"`
+	Expire          int                `mapstructure:"expire"`
+	FontPath        string             `mapstructure:"font_path"`
+	BackgroundDir   string             `mapstructure:"background_dir"`
+	IconDir         string             `mapstructure:"icon_dir"`
+	Icons           []IconConfig       `mapstructure:"icons"`
 }
 
 // 跨域配置
