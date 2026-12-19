@@ -13,20 +13,21 @@ import (
 
 // bootstrapTarget 一个 webBootstrap 注入点：宿主文件 + 根标记 + stub 段标记 + 注入块注释里的短标记。
 type bootstrapTarget struct {
-	key       string // .runtime 记录的注入标记
-	path      string // 宿主文件的包内规范路径（首段 web/ 表示宿主前端，读写前按 app.web_dir 映射）
-	rootMark  string // 宿主文件中的根标记，注入块紧跟其后
-	abbrev    string // 注入块注释里的短标记，如 mti
-	stubStart string // webBootstrap.stub 中的段起始标记
-	stubEnd   string // 段结束标记
+	key        string // .runtime 记录的注入标记
+	path       string // 宿主文件的包内规范路径（首段 web/ 表示宿主前端，读写前按 app.web_dir 映射）
+	rootMark   string // 宿主文件中的根标记，注入块紧跟其后
+	abbrev     string // 注入块注释里的短标记，如 mti
+	markIndent string // 注入块 start/end 注释行的缩进，跟随宿主注入点上下文缩进；stub 代码缩进由作者自行决定、原样保留
+	stubStart  string // webBootstrap.stub 中的段起始标记
+	stubEnd    string // 段结束标记
 }
 
 // 段标记与 BuildAdmin webBootstrap.stub 完全兼容
 var bootstrapTargets = []bootstrapTarget{
 	{key: "mainTsImport", path: "web/src/main.ts", rootMark: "// Plugin import marker. Please do not remove.", abbrev: "mti", stubStart: "#main.ts import code start#", stubEnd: "#main.ts import code end#"},
-	{key: "mainTsStart", path: "web/src/main.ts", rootMark: "// Plugin start marker. Please do not remove.", abbrev: "mts", stubStart: "#main.ts start code start#", stubEnd: "#main.ts start code end#"},
+	{key: "mainTsStart", path: "web/src/main.ts", rootMark: "// Plugin start marker. Please do not remove.", abbrev: "mts", markIndent: "    ", stubStart: "#main.ts start code start#", stubEnd: "#main.ts start code end#"},
 	{key: "appVueImport", path: "web/src/App.vue", rootMark: "// Plugin import marker. Please do not remove.", abbrev: "avi", stubStart: "#App.vue import code start#", stubEnd: "#App.vue import code end#"},
-	{key: "appVueOnMounted", path: "web/src/App.vue", rootMark: "// Plugin onMounted marker. Please do not remove.", abbrev: "avo", stubStart: "#App.vue onMounted code start#", stubEnd: "#App.vue onMounted code end#"},
+	{key: "appVueOnMounted", path: "web/src/App.vue", rootMark: "// Plugin onMounted marker. Please do not remove.", abbrev: "avo", markIndent: "    ", stubStart: "#App.vue onMounted code start#", stubEnd: "#App.vue onMounted code end#"},
 }
 
 func bootstrapTargetOf(key string) (bootstrapTarget, bool) {
@@ -83,7 +84,7 @@ func InjectWebBootstrap(uid string) ([]string, error) {
 		}
 
 		startMark := fmt.Sprintf("// Code from plugin '%s' start(%s)", uid, t.abbrev)
-		if strings.Contains(text, startMark) {
+		if strings.Contains(text, t.markIndent+startMark) {
 			continue // 已注入过，避免更新/再次初始化时重复
 		}
 		// 注入块跟随宿主文件的换行风格，避免 CRLF 文件里插入 LF 行造成混排
@@ -95,7 +96,7 @@ func InjectWebBootstrap(uid string) ([]string, error) {
 			code = strings.ReplaceAll(code, "\n", nl)
 		}
 		endMark := fmt.Sprintf("// Code from plugin '%s' end(%s)", uid, t.abbrev)
-		block := nl + strings.Join([]string{startMark, code, endMark}, nl)
+		block := nl + strings.Join([]string{t.markIndent + startMark, code, t.markIndent + endMark}, nl)
 		at := pos + len(t.rootMark)
 		text = text[:at] + block + text[at:]
 		if err := os.WriteFile(target, []byte(text), 0o644); err != nil {
@@ -125,8 +126,9 @@ func RemoveWebBootstrap(uid string, keys []string) error {
 			continue
 		}
 		text := string(raw)
-		si := strings.Index(text, startMark)
-		ei := strings.Index(text, endMark)
+		// 按带缩进的完整标记查找，移除时把标记行前的缩进一并吞掉
+		si := strings.Index(text, t.markIndent+startMark)
+		ei := strings.Index(text, t.markIndent+endMark)
 		if si < 0 || ei < 0 || ei < si {
 			continue
 		}
@@ -138,7 +140,7 @@ func RemoveWebBootstrap(uid string, keys []string) error {
 				from--
 			}
 		}
-		to := ei + len(endMark)
+		to := ei + len(t.markIndent+endMark)
 		text = text[:from] + text[to:]
 		if err := os.WriteFile(target, []byte(text), 0o644); err != nil {
 			return err
