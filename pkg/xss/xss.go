@@ -1,4 +1,5 @@
-// Package xss 提供基于 HTML 白名单策略的反 XSS 清洗能力
+// Package xss 提供基于 HTML 白名单策略的反 XSS 清洗能力；
+// 如需追加或修订清洗策略，请参考底部的扩展钩子。
 //
 // 通过结构体字段上的 xss tag 声明清洗策略:
 //
@@ -30,15 +31,32 @@ const (
 )
 
 var (
-	// htmlPolicy 富文本白名单策略
-	htmlPolicy = bluemonday.UGCPolicy()
+	// htmlPolicy 可扩展的 HTML 清洗策略，默认直接返回 bluemonday.UGCPolicy()
+	htmlPolicy *bluemonday.Policy
 	// textPolicy 纯文本严格策略
 	textPolicy = bluemonday.StrictPolicy()
+	// htmlPolicyOnce 用于保证每个 HTML 清洗策略扩展只构建一次
+	htmlPolicyOnce sync.Once
 )
+
+// getHTMLPolicy 获取富文本白名单策略，首次调用时构建
+func getHTMLPolicy() *bluemonday.Policy {
+	htmlPolicyOnce.Do(func() {
+		htmlPolicy = buildHTMLPolicy()
+	})
+	return htmlPolicy
+}
 
 // HTMLPolicySanitize 富文本过滤: 白名单保留常用标签，去除 script/事件属性/javascript: 协议等
 func HTMLPolicySanitize(s string) string {
-	return htmlPolicy.Sanitize(s)
+	for _, hook := range htmlBeforeHooks {
+		s = hook(s)
+	}
+	s = getHTMLPolicy().Sanitize(s)
+	for _, hook := range htmlAfterHooks {
+		s = hook(s)
+	}
+	return s
 }
 
 // TextPolicySanitize 剥离全部 HTML 标签，返回纯文本
@@ -245,4 +263,50 @@ func sanitizeField(fv reflect.Value, p Policy, key string) error {
 		return fmt.Errorf("xss: 字段 %q 为 %s 类型，不支持声明清洗 tag", key, fv.Kind())
 	}
 	return nil
+}
+
+// ==================== HTML 清洗策略扩展钩子 ====================
+
+// 富文本清洗扩展钩子：
+//   - htmlPolicyHooks: 获取默认 bluemonday.UGCPolicy() 实例，追加或修订策略
+//   - htmlBeforeHooks: 清洗前处理，如自定义属性透传前的预编码
+//   - htmlAfterHooks: 清洗后处理，如预编码属性的回填
+var (
+	htmlPolicyHooks []func(p *bluemonday.Policy)
+	htmlBeforeHooks []func(string) string
+	htmlAfterHooks  []func(string) string
+)
+
+// registerHTMLPolicyHook 注册富文本策略扩展钩子
+func registerHTMLPolicyHook(hook func(p *bluemonday.Policy)) {
+	if hook == nil {
+		return
+	}
+	htmlPolicyHooks = append(htmlPolicyHooks, hook)
+}
+
+// registerHTMLBeforeHook 注册清洗前（before）处理钩子
+func registerHTMLBeforeHook(hook func(string) string) {
+	if hook == nil {
+		return
+	}
+	htmlBeforeHooks = append(htmlBeforeHooks, hook)
+}
+
+// registerHTMLAfterHook 注册清洗后（after）处理钩子
+func registerHTMLAfterHook(hook func(string) string) {
+	if hook == nil {
+		return
+	}
+	htmlAfterHooks = append(htmlAfterHooks, hook)
+}
+
+// buildHTMLPolicy 构建富文本 HTML 清洗策略。
+// 默认直接返回 bluemonday.UGCPolicy()，随后依次应用各扩展钩子。
+func buildHTMLPolicy() *bluemonday.Policy {
+	p := bluemonday.UGCPolicy()
+	for _, hook := range htmlPolicyHooks {
+		hook(p)
+	}
+	return p
 }
